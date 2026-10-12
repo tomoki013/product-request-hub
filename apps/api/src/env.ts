@@ -15,6 +15,7 @@ export interface Bindings {
   /** Application Audience (AUD) tag of the Access application. */
   CF_ACCESS_AUD?: string;
   AUTH_DEV_BYPASS?: string;
+  ANALYTICS?: Fetcher;
 }
 
 export interface Variables {

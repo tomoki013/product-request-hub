@@ -18,6 +18,7 @@ export default defineConfig({
 			enabled: true,
 		},
 		env: {
+			ANALYTICS: bindings.worker({ worker: "zakkary-analytics" }),
 			WEB_BASE_URL: bindings.text("https://product-request-hub-web.tomoki-ttttt.workers.dev"),
 			CF_ACCESS_TEAM_DOMAIN: bindings.text("tomoki-ttttt.cloudflareaccess.com"),
 			CF_ACCESS_AUD: bindings.text("c02841484d0af4ab8f318553ced2464fd998a3fd8b9f781a6edd18b76e4257f0"),

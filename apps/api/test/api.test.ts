@@ -205,6 +205,23 @@ beforeEach(async () => {
 });
 
 describe("Discord interactions", () => {
+  it("forwards signed analytics commands and preserves other command dispatch", async () => {
+    const forwarded: Request[] = [];
+    env.ANALYTICS = { fetch: async (r: Request) => { forwarded.push(r); return Response.json({type:5,data:{flags:64}}); } } as unknown as Fetcher;
+    try {
+      const result = await interact({type:2,data:{name:"analytics",options:[{name:"summary",type:1}]}});
+      expect(result.body?.type).toBe(5);
+      expect(forwarded).toHaveLength(1);
+      expect(new URL(forwarded[0]!.url).pathname).toBe("/discord/interactions");
+      expect(forwarded[0]!.headers.get("x-signature-ed25519")).toHaveLength(128);
+      expect(JSON.parse(await forwarded[0]!.text()).data.name).toBe("analytics");
+      const other = await interact({type:2,data:{name:"request",type:1}});
+      expect(other.body?.type).toBe(9);
+      expect(forwarded).toHaveLength(1);
+      const bad=await app.request("/discord/interactions",{method:"POST",body:'{"data":{"name":"analytics"}}',headers:{"x-signature-ed25519":"00","x-signature-timestamp":"1"}},env,executionCtx);
+      expect(bad.status).toBe(401); expect(forwarded).toHaveLength(1);
+    } finally { delete env.ANALYTICS; }
+  });
   it("rejects bad signatures", async () => {
     const res = await app.request(
       "/discord/interactions",

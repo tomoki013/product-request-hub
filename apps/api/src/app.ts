@@ -70,6 +70,16 @@ export function createApp(deps: AppDeps = {}) {
     );
     if (!valid) return c.text("invalid request signature", 401);
 
+    if (JSON.parse(body)?.data?.name === "analytics" && c.env.ANALYTICS) {
+      return c.env.ANALYTICS.fetch(new Request("https://analytics.internal/discord/interactions", {
+        method: "POST", body, headers: {
+          "content-type": "application/json",
+          "x-signature-ed25519": c.req.header("x-signature-ed25519")!,
+          "x-signature-timestamp": c.req.header("x-signature-timestamp")!,
+        },
+      }));
+    }
+
     const { rest, sync, defer } = c.get("discord");
     const response = await handleInteraction(JSON.parse(body) as Interaction, {
       services: c.get("services"),
