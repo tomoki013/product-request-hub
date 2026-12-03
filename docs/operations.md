@@ -73,6 +73,13 @@
 | `API_BASE_URL` | Binding が無い環境（`next dev` など）で使う API の URL |
 | `DEV_USER_EMAIL` | ローカル専用。Access をスキップ。本番では設定しない |
 
+## Zakkary運営
+
+Zakkaryサーバーでの表示名は「Zakkary運営」。`/request` は開発チャンネル、`/analytics` は管理者向けの分析コマンド。`/ops` はZakkaryサーバーの管理者本人に未受付の問い合わせ、確認待ちの機能要望、最新の配信済み週報を表示する。
+
+Botは配送時に `#問い合わせ通知` と `#分析レポート` を名前で探す。どちらも `@everyone` の閲覧を拒否する非公開テキストチャンネルにし、Botに閲覧と送信を許可する。チャンネルは後から作成できる。`ZAKKARY_INQUIRY_CHANNEL_ID` を指定する場合は、そのIDで問い合わせ通知先を固定する。`ZAKKARY_OPS_ENABLED=true` で問い合わせの件数と週報のプライベートBindingを有効にする。envを使う場合はBot Workerのデプロイ時に指定する。
+
+Botの既存トークンを環境変数に設定した状態で `pnpm discord:configure-ops` を実行すると、現在の表示名とチャンネル作成権限を確認できる。通知先IDを設定済みの場合はチャンネルの公開範囲とBotの投稿権限も検査する。Workerの反映後に `pnpm discord:configure-ops --apply` を実行すると、Zakkaryサーバーのニックネームを更新し、`/ops` だけを追加・更新する。
 ## ローカル開発
 
 ```bash

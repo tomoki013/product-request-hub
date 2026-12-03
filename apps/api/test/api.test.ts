@@ -12,6 +12,7 @@ import {
 } from "@prh/database";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
+import { ZAKKARY_GUILD, ZAKKARY_REQUEST_CHANNEL } from "../src/discord/zakkary";
 import type { Bindings } from "../src/env";
 
 const GUILD = "guild-1";
@@ -205,6 +206,39 @@ beforeEach(async () => {
 });
 
 describe("Discord interactions", () => {
+  it("shows operations privately to Zakkary administrators and reads each source independently", async () => {
+    const countUntriagedInquiries = vi.fn(async () => 3);
+    const latestWeeklyReport = vi.fn(async () => {
+      throw new Error("unavailable");
+    });
+    env.INQUIRY_OPERATIONS = { countUntriagedInquiries };
+    env.WEEKLY_REPORTS = { latestWeeklyReport };
+    try {
+      await modalSubmit("Example request", "Checking privileges");
+      await d1.prepare("UPDATE discord_channel_mappings SET discord_guild_id=?, discord_channel_id=?")
+        .bind(ZAKKARY_GUILD, ZAKKARY_REQUEST_CHANNEL).run();
+      discordCalls = [];
+      const command = { type: 2, data: { name: "ops", type: 1 } };
+      const admin = { user: { id: "owner" }, permissions: "8" };
+      expect((await interact({ ...command, member: admin })).body?.type).toBe(4);
+      expect((await interact({ ...command, guild_id: ZAKKARY_GUILD })).body?.type).toBe(4);
+      expect(countUntriagedInquiries).not.toHaveBeenCalled();
+      const result = await interact({ ...command, guild_id: ZAKKARY_GUILD, member: admin });
+      expect(result.body).toEqual({ type: 5, data: { flags: 64 } });
+      const response = discordCalls.find((call) => call.method === "PATCH");
+      expect(response?.body).toMatchObject({
+        content: expect.stringContaining("未受付の問い合わせ** 3件"),
+        allowed_mentions: { parse: [] },
+      });
+      const content = (response?.body as { content: string }).content;
+      expect(content).toContain("確認待ちの機能要望** 1件");
+      expect(content).toContain("最新の週次レポート** 取得できませんでした");
+    } finally {
+      delete env.INQUIRY_OPERATIONS;
+      delete env.WEEKLY_REPORTS;
+    }
+  });
+
   it("forwards signed analytics commands and preserves other command dispatch", async () => {
     const forwarded: Request[] = [];
     env.ANALYTICS = { fetch: async (r: Request) => { forwarded.push(r); return Response.json({type:5,data:{flags:64}}); } } as unknown as Fetcher;

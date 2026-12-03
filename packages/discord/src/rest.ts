@@ -1,5 +1,13 @@
 const API = "https://discord.com/api/v10";
 
+export interface DiscordGuildChannel {
+  id: string;
+  guild_id?: string;
+  name: string;
+  type: number;
+  permission_overwrites?: { id: string; type: number; deny: string; allow: string }[];
+}
+
 export class DiscordApiError extends Error {
   constructor(
     readonly status: number,
@@ -40,6 +48,10 @@ export class DiscordRest {
 
   createMessage(channelId: string, body: unknown) {
     return this.call<{ id: string; channel_id: string }>("POST", `/channels/${channelId}/messages`, body);
+  }
+
+  getGuildChannels(guildId: string) {
+    return this.call<DiscordGuildChannel[]>("GET", `/guilds/${guildId}/channels`);
   }
 
   editMessage(channelId: string, messageId: string, body: unknown) {

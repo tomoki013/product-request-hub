@@ -224,6 +224,18 @@ export class RequestService {
 
   // ------------------------------------------------------------------ read
 
+  async countNeedsReview(guildId: string, channelId: string): Promise<number> {
+    const mapping = await this.discordMapping(guildId, channelId);
+    if (!mapping) throw new Error("request_channel_unmapped");
+    const [row] = await this.db.select({ total: sql<number>`count(*)` }).from(requests).where(and(
+      eq(requests.workspaceId, mapping.workspaceId),
+      eq(requests.projectId, mapping.projectId),
+      or(eq(requests.status, "new"), eq(requests.status, "reviewing")),
+      isNull(requests.duplicateOfId),
+    ));
+    return row?.total ?? 0;
+  }
+
   async list(actor: Actor, query: ListRequestsQuery): Promise<{ items: RequestListItem[]; total: number }> {
     assertPermission(actor, "request:read");
     const conditions: SQL[] = [eq(requests.workspaceId, actor.workspaceId)];

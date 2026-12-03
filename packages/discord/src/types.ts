@@ -60,6 +60,7 @@ export interface DiscordUser {
 export interface DiscordMember {
   user: DiscordUser;
   nick?: string | null;
+  permissions?: string;
 }
 
 export interface DiscordMessage {

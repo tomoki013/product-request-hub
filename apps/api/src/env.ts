@@ -16,6 +16,9 @@ export interface Bindings {
   CF_ACCESS_AUD?: string;
   AUTH_DEV_BYPASS?: string;
   ANALYTICS?: Fetcher;
+  ZAKKARY_INQUIRY_CHANNEL_ID?: string;
+  INQUIRY_OPERATIONS?: { countUntriagedInquiries(): Promise<number> };
+  WEEKLY_REPORTS?: { latestWeeklyReport(): Promise<{ start: string; end: string; url: string } | null> };
 }
 
 export interface Variables {
