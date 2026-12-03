@@ -5,7 +5,9 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { requireUser } from "./auth";
 import { handleInteraction } from "./discord/interactions";
+import { operations } from "./discord/operations";
 import { DiscordSync } from "./discord/sync";
+import { ZAKKARY_GUILD, ZAKKARY_REQUEST_CHANNEL } from "./discord/zakkary";
 import type { AppEnv, Bindings } from "./env";
 import { AppError } from "./errors";
 import { adminRoutes } from "./routes/admin";
@@ -70,9 +72,27 @@ export function createApp(deps: AppDeps = {}) {
     );
     if (!valid) return c.text("invalid request signature", 401);
 
+    const interaction = JSON.parse(body) as Interaction;
+    if (interaction.data?.name === "analytics" && c.env.ANALYTICS) {
+      return c.env.ANALYTICS.fetch(new Request("https://analytics.internal/discord/interactions", {
+        method: "POST", body, headers: {
+          "content-type": "application/json",
+          "x-signature-ed25519": c.req.header("x-signature-ed25519")!,
+          "x-signature-timestamp": c.req.header("x-signature-timestamp")!,
+        },
+      }));
+    }
+
     const { rest, sync, defer } = c.get("discord");
-    const response = await handleInteraction(JSON.parse(body) as Interaction, {
-      services: c.get("services"),
+    const services = c.get("services");
+    if (interaction.data?.name === "ops") {
+      return c.json(operations(interaction, c.env, {
+        rest, defer,
+        countRequests: () => services.requests.countNeedsReview(ZAKKARY_GUILD, ZAKKARY_REQUEST_CHANNEL),
+      }));
+    }
+    const response = await handleInteraction(interaction, {
+      services,
       rest,
       sync,
       defer,

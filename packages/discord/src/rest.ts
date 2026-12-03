@@ -1,5 +1,13 @@
 const API = "https://discord.com/api/v10";
 
+export interface DiscordGuildChannel {
+  id: string;
+  guild_id?: string;
+  name: string;
+  type: number;
+  permission_overwrites?: { id: string; type: number; deny: string; allow: string }[];
+}
+
 export class DiscordApiError extends Error {
   constructor(
     readonly status: number,
@@ -42,6 +50,10 @@ export class DiscordRest {
     return this.call<{ id: string; channel_id: string }>("POST", `/channels/${channelId}/messages`, body);
   }
 
+  getGuildChannels(guildId: string) {
+    return this.call<DiscordGuildChannel[]>("GET", `/guilds/${guildId}/channels`);
+  }
+
   editMessage(channelId: string, messageId: string, body: unknown) {
     return this.call<{ id: string }>("PATCH", `/channels/${channelId}/messages/${messageId}`, body);
   }
@@ -68,6 +80,16 @@ export class DiscordRest {
       ? `/applications/${this.options.applicationId}/guilds/${guildId}/commands`
       : `/applications/${this.options.applicationId}/commands`;
     return this.call<unknown[]>("PUT", path, commands);
+  }
+
+  upsertGuildCommand(guildId: string, command: unknown) {
+    return this.call<{ id: string; name: string }>(
+      "POST", `/applications/${this.options.applicationId}/guilds/${guildId}/commands`, command,
+    );
+  }
+
+  setOwnGuildNickname(guildId: string, nick: string) {
+    return this.call<{ nick: string | null }>("PATCH", `/guilds/${guildId}/members/@me`, { nick });
   }
 }
 

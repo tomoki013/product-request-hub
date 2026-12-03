@@ -18,6 +18,16 @@ export default defineConfig({
 			enabled: true,
 		},
 		env: {
+			ANALYTICS: bindings.worker({ worker: "zakkary-analytics" }),
+			...(process.env.ZAKKARY_OPS_ENABLED === "true" ? {
+				INQUIRY_OPERATIONS: bindings.worker({
+					worker: "tomokichi-admin-core", exportName: "InquiryOperations", props: { project: "zakkary" },
+				}),
+				WEEKLY_REPORTS: bindings.worker({ worker: "zakkary-analytics", exportName: "WeeklyReportReader" }),
+			} : {}),
+			...(process.env.ZAKKARY_INQUIRY_CHANNEL_ID ? {
+				ZAKKARY_INQUIRY_CHANNEL_ID: bindings.text(process.env.ZAKKARY_INQUIRY_CHANNEL_ID),
+			} : {}),
 			WEB_BASE_URL: bindings.text("https://product-request-hub-web.tomoki-ttttt.workers.dev"),
 			CF_ACCESS_TEAM_DOMAIN: bindings.text("tomoki-ttttt.cloudflareaccess.com"),
 			CF_ACCESS_AUD: bindings.text("c02841484d0af4ab8f318553ced2464fd998a3fd8b9f781a6edd18b76e4257f0"),
