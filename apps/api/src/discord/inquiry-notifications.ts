@@ -9,7 +9,7 @@ export class InquiryNotifications extends WorkerEntrypoint<Bindings> {
     const discord = new DiscordRest({
       botToken: this.env.DISCORD_BOT_TOKEN,
       applicationId: this.env.DISCORD_APPLICATION_ID,
-      fetch: (input, init) => fetch(input, { ...init, redirect: "error", signal: AbortSignal.timeout(10_000) }),
+      fetch: (input, init) => fetch(input, { ...init, redirect: "manual", signal: AbortSignal.timeout(10_000) }),
     });
     return sendInquiryNotice(discord, ticketNumber, jobId, this.env.ZAKKARY_INQUIRY_CHANNEL_ID);
   }
