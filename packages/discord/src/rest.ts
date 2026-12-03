@@ -81,6 +81,16 @@ export class DiscordRest {
       : `/applications/${this.options.applicationId}/commands`;
     return this.call<unknown[]>("PUT", path, commands);
   }
+
+  upsertGuildCommand(guildId: string, command: unknown) {
+    return this.call<{ id: string; name: string }>(
+      "POST", `/applications/${this.options.applicationId}/guilds/${guildId}/commands`, command,
+    );
+  }
+
+  setOwnGuildNickname(guildId: string, nick: string) {
+    return this.call<{ nick: string | null }>("PATCH", `/guilds/${guildId}/members/@me`, { nick });
+  }
 }
 
 export function messageUrl(guildId: string, channelId: string, messageId: string): string {
