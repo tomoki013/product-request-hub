@@ -1,6 +1,6 @@
 # Database
 
-Cloudflare D1（SQLite）。スキーマは `packages/database/src/schema.ts`（Drizzle `sqlite-core`）、マイグレーションは `packages/database/migrations`（drizzle-kit が生成するプレーン SQL を `wrangler d1 migrations apply` で適用）。
+Cloudflare D1（SQLite）。スキーマは `packages/database/src/schema.ts`（Drizzle `sqlite-core`）、マイグレーションは `packages/database/migrations`（drizzle-kit が生成するプレーン SQL を `cf d1 migrations apply` で適用）。
 
 ## SQLite / D1 での型の扱い
 
@@ -84,11 +84,11 @@ API は D1 バインディング経由でのみ DB に到達でき（D1 には�
 ```bash
 # スキーマ(packages/database/src/schema.ts)を変更したら SQL を生成
 pnpm db:generate
-# ローカル D1 (apps/api/.wrangler) / 本番 D1 に適用
+# ローカル D1 (apps/api/.cloudflare/state) / 本番 D1 に適用（cf d1 migrations apply）
 pnpm db:migrate:local
 pnpm db:migrate
 ```
 
-初期データは `pnpm db:seed`（本番）/ `pnpm db:seed:local`（ローカル）。冪等な SQL を生成して `wrangler d1 execute` で流します。
+初期データは `pnpm db:seed`（本番）/ `pnpm db:seed:local`（ローカル）。冪等な SQL を生成し、1 つのバッチ（トランザクション）として `cf d1 raw --batch` で流します。D1 の id は `apps/api/cloudflare.config.ts` から読みます。
 
 テスト (`apps/api/test`) は Miniflare の実 D1（workerd + SQLite）上で同じマイグレーションを適用して実行します。

@@ -41,7 +41,7 @@ docs/         architecture / discord-integration / database / operations
 ```bash
 pnpm install
 
-# 1. Database（ローカル D1 = apps/api/.wrangler）
+# 1. Database（ローカル D1 = apps/api/.cloudflare/state）
 pnpm db:migrate:local
 SEED_ADMIN_EMAIL=you@example.com \
 SEED_DISCORD_GUILD_ID=<guild id> SEED_DISCORD_CHANNEL_ID=<#development id> \
