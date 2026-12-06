@@ -13,9 +13,9 @@
 
 `./scripts/setup.sh` が 1〜4・6 を対話的に実行します（Cloudflare Access の設定は手作業）。手動で行う場合:
 
-1. **Cloudflare**: `wrangler login`。D1 を作成し、表示された `database_id` を `apps/api/wrangler.jsonc` に設定します。
+1. **Cloudflare**: `pnpm --dir apps/api exec cf auth login`。D1 を作成し、表示された id を `apps/api/cloudflare.config.ts`（`DB` の `id`）と `apps/api/package.json`（`db:migrate*`）に設定します。
    ```bash
-   cd apps/api && pnpm exec wrangler d1 create product-request-hub
+   cd apps/api && pnpm exec cf d1 create --name product-request-hub
    ```
 2. **Migrate & seed**（本番 D1）
    ```bash
@@ -37,15 +37,16 @@
    ```bash
    cd apps/api
    pnpm run deploy
-   wrangler secret put DISCORD_PUBLIC_KEY
-   wrangler secret put DISCORD_APPLICATION_ID
-   wrangler secret put DISCORD_BOT_TOKEN
+   # 各コマンドが値を対話入力で聞く
+   pnpm exec cf workers secrets update DISCORD_PUBLIC_KEY --worker product-request-hub-api --type secret_text
+   pnpm exec cf workers secrets update DISCORD_APPLICATION_ID --worker product-request-hub-api --type secret_text
+   pnpm exec cf workers secrets update DISCORD_BOT_TOKEN --worker product-request-hub-api --type secret_text
    ```
 5. **Web をデプロイ**（API を先にデプロイしておくこと。Service Binding が API Worker を参照します）
    ```bash
    pnpm --filter @prh/web cf:deploy
    ```
-6. **Cloudflare Access で Web を保護**: Zero Trust → Access → Applications → Self-hosted。Application domain に Web の URL、Policy は登録メンバーのメールアドレスを Allow。作成後の **Team domain** と **AUD タグ** を `apps/api/wrangler.jsonc` の `CF_ACCESS_TEAM_DOMAIN` / `CF_ACCESS_AUD` に設定して API を再デプロイします。`WEB_BASE_URL` も本番の Web URL にしてください。
+6. **Cloudflare Access で Web を保護**: Zero Trust → Access → Applications → Self-hosted。Application domain に Web の URL、Policy は登録メンバーのメールアドレスを Allow。作成後の **Team domain** と **AUD タグ** を `apps/api/cloudflare.config.ts` の `CF_ACCESS_TEAM_DOMAIN` / `CF_ACCESS_AUD` に設定して API を再デプロイします。`WEB_BASE_URL` も本番の Web URL にしてください。
 7. **Interactions Endpoint URL** に `https://<api>/discord/interactions` を設定（保存時に Discord が PING を送り、署名検証が通れば保存されます）。
 8. **コマンド登録**
    ```bash
@@ -58,7 +59,7 @@
 
 | Name | |
 | --- | --- |
-| `DB` (D1 binding) | `wrangler.jsonc` の `d1_databases` |
+| `DB` (D1 binding) | `cloudflare.config.ts` の `bindings.d1` |
 | `DISCORD_PUBLIC_KEY` | Interactions 署名検証（secret） |
 | `DISCORD_APPLICATION_ID` / `DISCORD_BOT_TOKEN` | Discord REST（secret） |
 | `WEB_BASE_URL` | 「詳細を見る」リンクと CORS（vars） |
@@ -88,7 +89,7 @@ pnpm db:migrate:local
 SEED_ADMIN_EMAIL=you@example.com pnpm db:seed:local
 
 cp apps/api/.dev.vars.example apps/api/.dev.vars   # Discord の値は空でも管理画面は動く
-pnpm dev:api                                       # http://localhost:8787（ローカル D1 = apps/api/.wrangler）
+pnpm dev:api                                       # http://localhost:8787（ローカル D1 = apps/api/.cloudflare/state）
 
 cp apps/web/.env.example apps/web/.env.local       # DEV_USER_EMAIL=you@example.com
 pnpm dev:web

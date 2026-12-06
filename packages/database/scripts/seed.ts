@@ -6,14 +6,15 @@
  *   Discord Integration: Zakkary Discord
  *   Channel Mapping:     #development → Zakkary
  *
- * Generates an idempotent SQL file and runs it against D1 with `wrangler d1 execute`.
+ * Generates idempotent SQL and runs it against D1 as one batch with `cf d1 raw`.
  *
  *   pnpm db:seed            # remote D1
- *   pnpm db:seed:local      # local (wrangler dev) D1
+ *   pnpm db:seed:local      # local (cf dev) D1
  *
  * Environment: SEED_ADMIN_EMAIL, SEED_ADMIN_NAME, SEED_DISCORD_GUILD_ID, SEED_DISCORD_CHANNEL_ID
  */
 import { spawnSync } from "node:child_process";
+import api from "../../../apps/api/cloudflare.config";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -75,13 +76,16 @@ if (guildId) {
   }
 }
 
-const file = join(mkdtempSync(join(tmpdir(), "prh-seed-")), "seed.sql");
-writeFileSync(file, sql.join("\n") + "\n");
+// One D1 batch = one transaction; the database id comes from the API Worker's config.
+const databaseId = api.worker.env.DB.id;
+if (!databaseId) throw new Error("apps/api/cloudflare.config.ts has no D1 id for DB");
+const file = join(mkdtempSync(join(tmpdir(), "prh-seed-")), "seed.json");
+writeFileSync(file, JSON.stringify(sql.map((statement) => ({ sql: statement }))));
 
 const result = spawnSync(
   "pnpm",
-  ["exec", "wrangler", "d1", "execute", "DB", local ? "--local" : "--remote", "--file", file],
-  { cwd: apiDir, stdio: "inherit" },
+  ["exec", "cf", "d1", "raw", databaseId, ...(local ? ["--local"] : []), "--batch", `@${file}`],
+  { cwd: apiDir, stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, CF_QUIET: "1" } },
 );
 if (result.status !== 0) process.exit(result.status ?? 1);
 

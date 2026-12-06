@@ -9,8 +9,8 @@
     "build": "cf deploy --dry-run",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "db:migrate": "wrangler d1 migrations apply DB --remote",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local"
+    "db:migrate": "cf d1 migrations apply 5df255d3-5631-43d9-a3e5-624dba61f99b --dir ../../packages/database/migrations",
+    "db:migrate:local": "cf d1 migrations apply 5df255d3-5631-43d9-a3e5-624dba61f99b --dir ../../packages/database/migrations --local"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.4",
@@ -24,10 +24,10 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260929.1",
-    "cf": "1.0.0-beta.7",
+    "cf": "1.0.0-rc.7",
     "miniflare": "^4.0.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4",
-    "wrangler": "^4.145.0"
+    "wrangler": "^4.171.0"
   }
 }
