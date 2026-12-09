@@ -1,3 +1,17 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+
+# Pinned below the patched release by their dependents; drop each line once
+# the dependent moves on.
+# - terser: @node-minify/terser (OpenNext) pins 5.46 (input sourcemap leak).
+# - esbuild: drizzle-kit 0.31 still loads the deprecated @esbuild-kit loader,
+#   which pins esbuild 0.18 (dev server request forgery, dev-only).
+overrides:
+  "terser@<5.51.3": ^5.51.3
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0

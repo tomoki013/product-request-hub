@@ -2,9 +2,9 @@
   "name": "product-request-hub",
   "private": true,
   "description": "Turn product feedback from Discord into structured, trackable product requests.",
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=26.15.0"
   },
   "scripts": {
     "dev:api": "pnpm --filter @prh/api dev",
@@ -21,13 +21,6 @@
     "db:seed:local": "pnpm --filter @prh/database seed:local"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "workerd",
-      "sharp"
-    ]
+    "typescript": "^7.0.2"
   }
 }

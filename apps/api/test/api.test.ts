@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { Miniflare } from "miniflare";
+import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import {
   createDb,
   discordChannelMappings,
@@ -122,11 +122,13 @@ function modalSubmit(title: string, description: string, source?: string, custom
 beforeAll(async () => {
   keys = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
   // A real D1 (workerd + SQLite) with the same migrations that production applies.
-  mf = new Miniflare({
-    modules: true,
-    script: "export default { fetch() { return new Response(null); } }",
-    d1Databases: { DB: "test" },
-  });
+  mf = new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      script: "export default { fetch() { return new Response(null); } }",
+      d1Databases: { DB: "test" },
+    }),
+  );
   d1 = await mf.getD1Database("DB");
   for (const file of readdirSync(migrationsFolder).filter((f) => f.endsWith(".sql")).sort()) {
     const statements = readFileSync(`${migrationsFolder}/${file}`, "utf8")
