@@ -36,7 +36,7 @@ docs/         architecture / discord-integration / database / operations
 
 本番セットアップは `./scripts/setup.sh` で対話的に実行できます（D1 作成・マイグレーション・初期データ・API/Web デプロイ・Discord コマンド登録）。Cloudflare Access の設定だけは手作業です。詳細は [docs/operations.md](docs/operations.md)。
 
-ローカル開発（Node.js 22+, pnpm 10。Cloudflare アカウントは不要）:
+ローカル開発（Node.js と pnpm は `mise install` で `mise.toml` の版を入れる。Cloudflare アカウントは不要）:
 
 ```bash
 pnpm install
